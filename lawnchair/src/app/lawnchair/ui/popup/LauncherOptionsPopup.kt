@@ -63,6 +63,7 @@ object LauncherOptionsPopup {
         onStartHomeSettings: (View) -> Boolean,
     ): ArrayList<OptionItem> {
         val prefs2 = getInstance(launcher!!)
+        if (!prefs2.showHomeScreenLongPressMenu.firstCached()) return arrayListOf()
         val lockHomeScreen = prefs2.lockHomeScreen.firstCached()
         val optionOrder = prefs2
             .launcherPopupOrder.firstCached().toLauncherOptions()

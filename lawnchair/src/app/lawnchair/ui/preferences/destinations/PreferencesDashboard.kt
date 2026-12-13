@@ -42,6 +42,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
@@ -60,6 +61,7 @@ import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.preferences2.setBlocking
 import app.lawnchair.ui.OverflowMenuGrouped
 import app.lawnchair.ui.preferences.components.AnnouncementPreference
 import app.lawnchair.ui.preferences.components.controls.PreferenceCategory
@@ -88,6 +90,7 @@ import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.ui.util.addIf
 import app.lawnchair.util.isDefaultLauncher
 import app.lawnchair.util.restartLauncher
+import app.lawnchair.util.switchToSamsungHome
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
@@ -253,6 +256,8 @@ fun RowScope.PreferencesOverflowMenu(
         )
     }
     val context = LocalContext.current
+    val prefs2 = preferenceManager2()
+    val showHomeScreenLongPressMenu = prefs2.showHomeScreenLongPressMenu.firstCached()
 
     OverflowMenuGrouped(
         modifier = modifier.addIf(
@@ -268,6 +273,40 @@ fun RowScope.PreferencesOverflowMenu(
         DropdownMenuGroup(
             shapes = MenuDefaults.groupShape(0, 1),
         ) {
+            DropdownMenuItem(
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.Home,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                onClick = {
+                    switchToSamsungHome(context)
+                    hideMenu()
+                },
+                text = {
+                    Text(text = "Switch to One UI Home")
+                },
+            )
+            DropdownMenuItem(
+                onClick = {
+                    prefs2.showHomeScreenLongPressMenu.setBlocking(!showHomeScreenLongPressMenu)
+                    hideMenu()
+                },
+                text = {
+                    Text(text = "Show home-screen long-press menu")
+                },
+                trailingIcon = {
+                    Switch(
+                        checked = showHomeScreenLongPressMenu,
+                        onCheckedChange = {
+                            prefs2.showHomeScreenLongPressMenu.setBlocking(it)
+                            hideMenu()
+                        },
+                    )
+                },
+            )
             DropdownMenuItem(
                 leadingIcon = {
                     Icon(

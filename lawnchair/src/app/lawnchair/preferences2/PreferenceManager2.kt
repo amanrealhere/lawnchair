@@ -432,6 +432,12 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = false,
     )
 
+    val showHomeScreenLongPressMenu = preference(
+        key = booleanPreferencesKey(name = "show_home_screen_long_press_menu"),
+        defaultValue = true,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
     val launcherPopupOrder = preference(
         key = stringPreferencesKey(name = "launcher_popup_order"),
         defaultValue = LauncherOptionsPopup.DEFAULT_ORDER.toOptionOrderString(),
