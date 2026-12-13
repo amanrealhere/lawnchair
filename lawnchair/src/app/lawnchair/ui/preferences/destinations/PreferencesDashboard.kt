@@ -276,7 +276,7 @@ fun RowScope.PreferencesOverflowMenu(
             DropdownMenuItem(
                 leadingIcon = {
                     Icon(
-                        imageVector = Icons.Rounded.Home,
+                        painter = painterResource(R.drawable.ic_home_screen),
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

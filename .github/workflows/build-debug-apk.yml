@@ -1,0 +1,35 @@
+name: Build Debug APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    name: Build Lawnchair debug APK
+    runs-on: ubuntu-latest
+    steps:
+      # SystemUI libraries are checked out as a git submodule and are required.
+      - name: Checkout source and submodules
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: 21
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+      # GithubDebug is an unsigned debug variant and needs no keystore secrets.
+      - name: Assemble debug APK
+        run: ./gradlew --no-daemon assembleLawnWithQuickstepGithubDebug
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: lawnchair-github-debug-apk
+          path: lawnchair/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 14

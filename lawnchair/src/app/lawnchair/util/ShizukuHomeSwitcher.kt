@@ -53,7 +53,8 @@ private fun applyOneUiHome(context: Context) {
                 fi
                 cmd package set-home-activity --user 0 "${'$'}component"
             """.trimIndent()
-            val process = Shizuku.newProcess(arrayOf("sh", "-c", script), null, null)
+            val factory = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java).apply { isAccessible = true }
+            val process = factory.invoke(null, arrayOf("sh", "-c", script), null, null) as Process
             val output = process.inputStream.bufferedReader().use { it.readText() }
             val error = process.errorStream.bufferedReader().use { it.readText() }
             val exitCode = process.waitFor()
