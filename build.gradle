@@ -474,6 +474,7 @@ dependencies {
 
     implementation libs.libsu.service
     implementation libs.shizuku.api
+    implementation "dev.rikka.shizuku:provider:${libs.versions.shizuku.get()}"
 
     implementation libs.airbnb.lottie
 
