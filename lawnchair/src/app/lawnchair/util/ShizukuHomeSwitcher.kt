@@ -46,12 +46,12 @@ private fun applyOneUiHome(context: Context) {
     Thread {
         try {
             val script = """
-                component=\$(cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME -p $ONE_UI_HOME_PACKAGE | grep -m1 '$ONE_UI_HOME_PACKAGE/')
-                if [ -z "\$component" ]; then
+                component=${'$'}(cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME -p $ONE_UI_HOME_PACKAGE | grep -m1 '$ONE_UI_HOME_PACKAGE/')
+                if [ -z "${'$'}component" ]; then
                     echo 'One UI Home activity was not found'
                     exit 42
                 fi
-                cmd package set-home-activity --user 0 "\$component"
+                cmd package set-home-activity --user 0 "${'$'}component"
             """.trimIndent()
             val process = Shizuku.newProcess(arrayOf("sh", "-c", script), null, null)
             val output = process.inputStream.bufferedReader().use { it.readText() }
