@@ -4,14 +4,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-debug-apk:
-    name: Build Lawnchair debug APK
+    name: Build and publish Lawnchair debug APK
     runs-on: ubuntu-latest
     steps:
-      # SystemUI libraries are checked out as a git submodule and are required.
       - name: Checkout source and submodules
         uses: actions/checkout@v7
         with:
@@ -23,13 +22,24 @@ jobs:
           java-version: 21
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
-      # GithubDebug is an unsigned debug variant and needs no keystore secrets.
-      - name: Assemble debug APK
+      - name: Assemble unsigned debug APK
         run: ./gradlew --no-daemon assembleLawnWithQuickstepGithubDebug
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v7
+      - name: Verify APK output
+        shell: bash
+        run: |
+          find build/outputs/apk -type f -name '*.apk' -print -quit | grep -q . || {
+            echo 'Gradle completed but no APK was found under build/outputs/apk.' >&2
+            find . -type f -name '*.apk' -print >&2
+            exit 1
+          }
+      - name: Publish APK to GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: lawnchair-github-debug-apk
-          path: lawnchair/build/outputs/apk/**/*.apk
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: firstrelease
+          name: First Debug Build
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          files: build/outputs/apk/**/*.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
